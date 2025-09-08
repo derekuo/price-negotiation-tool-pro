@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>價格協商模擬器 Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(45deg, #2c5aa0, #1e3c72);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            min-height: 80vh;
+        }
+        
+        .setup-panel {
+            width: 30%;
+            background: #f8f9fa;
+            padding: 25px;
+            border-right: 1px solid #e9ecef;
+            overflow-y: auto;
+        }
+        
+        .simulation-panel {
+            width: 50%;
+            padding: 25px;
+        }
+        
+        .analytics-panel {
+            width: 20%;
+            background: #f1f3f4;
+            padding: 20px;
+            border-left: 1px solid #e9ecef;
+            overflow-y: auto;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+        }
+        
+        .section h3 {
+            color: #2c5aa0;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #2c5aa0;
+            padding-bottom: 5px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+            font-size: 0.9rem;
+        }
+        
+        .form-group select, .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group select:focus, .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #2c5aa0;
+        }
+        
+        .negotiation-items {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .negotiation-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px;
+            background: white;
+            border-radius: 4px;
+            border: 1px solid #e9ecef;
+            font-size: 0.8rem;
+        }
+        
+        .negotiation-item input[type="checkbox"] {
+            width: auto;
+        }
+        
+        .start-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .round-indicator {
+            background: #2c5aa0;
+            color: white;
+            text-align: center;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+        
+        .role-switch {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .role-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #2c5aa0;
+            background: white;
+            color: #2c5aa0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .role-btn.active {
+            background: #2c5aa0;
+            color: white;
+        }
+        
+        .negotiation-interface {
+            display: none;
+        }
+        
+        .negotiation-interface.active {
+            display: block;
+        }
+        
+        .current-terms {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .terms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        
+        .term-item {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            border-left: 3px solid #2c5aa0;
+        }
+        
+        .term-label {
+            font-weight: bold;
+            color: #2c5aa0;
+            margin-bottom: 3px;
+            font-size: 0.85rem;
+        }
+        
+        .term-value {
+            font-size: 0.9rem;
+            color: #333;
+        }
+        
+        .conversation-area {
+            background: #fff;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        
+        .message.user {
+            flex-direction: row-reverse;
+        }
+        
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: bold;
+            color: white;
+            flex-shrink: 0;
+        }
+        
+        .message.user .message-avatar {
+            background: #2c5aa0;
+        }
+        
+        .message.ai .message-avatar {
+            background: #28a745;
+        }
+        
+        .message.expert .message-avatar {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .message.event .message-avatar {
+            background: #dc3545;
+        }
+        
+        .message-content {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            border-radius: 15px;
+            max-width: 80%;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            font-size: 0.9rem;
+        }
+        
+        .message.user .message-content {
+            background: #2c5aa0;
+            color: white;
+        }
+        
+        .message.expert .message-content {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+        }
+        
+        .message.event .message-content {
+            background: #f8d7da;
+            border: 1px solid #dc3545;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+        
+        .input-area {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .message-input {
+            width: 100%;
+            min-height: 80px;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .message-input:focus {
+            outline: none;
+            border-color: #2c5aa0;
+        }
+        
+        .quick-actions {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        
+        .quick-action-btn {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s;
+        }
+        
+        .quick-action-btn:hover {
+            background: #2c5aa0;
+            color: white;
+            border-color: #2c5aa0;
+        }
+        
+        .send-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+        
+        .send-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .strategy-tips {
+            background: linear-gradient(45deg, #ffeaa7, #fab1a0);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+        
+        .tip-title {
+            font-weight: bold;
+            color: #2d3436;
+            margin-bottom: 8px;
+        }
+        
+        /* 新增：評分和分析面板樣式 */
+        .score-display {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .score-number {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .score-breakdown {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+        
+        .score-bar {
+            width: 60px;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .score-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #28a745, #20c997);
+            transition: width 0.3s;
+        }
+        
+        .expert-insights {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .expert-title {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .performance-chart {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .chart-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2c5aa0;
+            font-size: 0.9rem;
+        }
+        
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+        }
+        
+        .chart-label {
+            width: 80px;
+            font-size: 0.75rem;
+        }
+        
+        .chart-progress {
+            flex: 1;
+            height: 12px;
+            background: #e9ecef;
+            border-radius: 6px;
+            margin: 0 8px;
+            overflow: hidden;
+        }
+        
+        .chart-value {
+            font-weight: bold;
+            color: #2c5aa0;
+            font-size: 0.75rem;
+        }
+        
+        .batna-section {
+            background: #e8f5e8;
+            border: 1px solid #28a745;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .batna-title {
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+        
+        .event-alert {
+            background: #f8d7da;
+            border: 1px solid #dc3545;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .preparation-checklist {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .checklist-item {
+            padding: 10px 15px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.85rem;
+        }
+        
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+        
+        .checklist-item input[type="checkbox"] {
+            width: auto;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .setup-panel, .simulation-panel, .analytics-panel {
+                width: 100%;
+            }
+            
+            .analytics-panel {
+                border-left: none;
+                border-top: 1px solid #e9ecef;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💼 價格協商模擬器 Pro</h1>
+            <p>AI驅動的智能協商訓練平台</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="setup-panel">
+                <div class="section">
+                    <h3>🎯 協商準備助手</h3>
+                    <div class="preparation-checklist">
+                        <div class="checklist-item">
+                            <input type="checkbox" id="prep1">
+                            <label for="prep1">分析對方背景和需求</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="prep2">
+                            <label for="prep2">設定協商目標和底線</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="prep3">
+                            <label for="prep3">準備開場和核心論點</label>
+                        </div>
+                        <div class="checklist-item">
+                            <input type="checkbox" id="prep4">
+                            <label for="prep4">規劃可交換的條件</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3>🎪 BATNA設定</h3>
+                    <div class="batna-section">
+                        <div class="batna-title">最佳替代方案</div>
+                        <div class="form-group">
+                            <label>替代供應商/客戶：</label>
+                            <input type="text" id="batnaOption" placeholder="例：ABC公司報價105萬">
+                        </div>
+                        <div class="form-group">
+                            <label>底線條件：</label>
+                            <textarea id="batnaConditions" rows="2" placeholder="描述您的最低接受條件..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>BATNA強度：</label>
+                            <select id="batnaStrength">
+                                <option value="weak">弱 (沒有好的替代方案)</option>
+                                <option value="moderate">中等 (有一些選擇)</option>
+                                <option value="strong">強 (有多個優質選擇)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3>🏭 產業情境設定</h3>
+                    <div class="form-group">
+                        <label>選擇產業類型：</label>
+                        <select id="industry">
+                            <option value="manufacturing">製造業 (B2B元件採購)</option>
+                            <option value="software">軟體業 (企業解決方案)</option>
+                            <option value="logistics">物流業 (運輸服務)</option>
+                            <option value="consulting">顧問業 (專業服務)</option>
+                            <option value="retail">零售業 (供應商合作)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>協商規模：</label>
+                        <select id="scale">
+                            <option value="small">小型項目 (10-50萬)</option>
+                            <option value="medium">中型項目 (50-500萬)</option>
+                            <option value="large">大型項目 (500萬以上)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>您的角色：</label>
+                        <select id="role">
+                            <option value="buyer">採購方 (Buyer)</option>
+                            <option value="supplier">供應商 (Supplier)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3>📋 協商要素選擇</h3>
+                    <div class="negotiation-items">
+                        <div class="negotiation-item">
+                            <input type="checkbox" id="price" checked>
+                            <label for="price">💰 單價/總價</label>
+                        </div>
+                        <div class="negotiation-item">
+                            <input type="checkbox" id="quantity">
+                            <label for="quantity">📦 數量/規模</label>
+                        </div>
+                        <div class="negotiation-item">
+                            <input type="checkbox" id="payment">
+                            <label for="payment">💳 付款條件</label>
+                        </div>
+                        <div class="negotiation-item">
+                            <input type="checkbox" id="delivery">
+                            <label for="delivery">🚚 交期/交付</label>
+                        </div>
+                        <div class="negotiation-item">
+                            <input type="checkbox" id="quality">
+                            <label for="quality">⭐ 品質標準</label>
+                        </div>
+                        <div class="negotiation-item">
+                            <input type="checkbox" id="warranty">
+                            <label for="warranty">🛡️ 保固/服務</label>
+                        </div>
+                        <div class="negotiation-item">
+                            <input type="checkbox" id="volume">
+                            <label for="volume">📈 未來合作量</label>
+                        </div>
+                        <div class="negotiation-item">
+                            <input type="checkbox" id="exclusivity">
+                            <label for="exclusivity">🤝 專屬合作</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3>🎯 自訂參數</h3>
+                    <div class="form-group">
+                        <label>初始預算/報價 (萬元)：</label>
+                        <input type="number" id="initialBudget" placeholder="例：100" min="1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>期望協商輪數：</label>
+                        <select id="rounds">
+                            <option value="3">3輪 (快速談判)</option>
+                            <option value="5" selected>5輪 (標準談判)</option>
+                            <option value="7">7輪 (複雜談判)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>突發事件機率：</label>
+                        <select id="eventChance">
+                            <option value="0">無突發事件</option>
+                            <option value="30" selected>低機率 (30%)</option>
+                            <option value="50">中機率 (50%)</option>
+                            <option value="70">高機率 (70%)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button class="start-btn" onclick="startNegotiation()">🚀 開始協商模擬</button>
+            </div>
+            
+            <div class="simulation-panel">
+                <div id="welcome-screen">
+                    <div style="text-align: center; padding: 40px; color: #666;">
+                        <h2>歡迎來到價格協商模擬器 Pro</h2>
+                        <p style="margin-top: 20px; font-size: 1.1rem;">
+                            這個AI驅動的工具將幫助您學習：<br><br>
+                            ✅ 多輪協商的策略運用<br>
+                            ✅ 綜合條件的交換技巧<br>
+                            ✅ 不同產業的協商重點<br>
+                            ✅ 實務導向的談判方法<br>
+                            🆕 即時技巧評分和建議<br>
+                            🆕 個人化學習報告<br>
+                            🆕 突發事件應對訓練
+                        </p>
+                        <p style="margin-top: 30px; color: #2c5aa0; font-weight: bold;">
+                            請在左側完成協商準備，然後開始模擬！
+                        </p>
+                    </div>
+                </div>
+                
+                <div id="negotiation-screen" class="negotiation-interface">
+                    <div class="round-indicator">
+                        <span id="current-round">第 1 輪</span> 協商進行中
+                    </div>
+                    
+                    <div class="role-switch">
+                        <button class="role-btn active" id="buyer-view" onclick="switchRole('buyer')">
+                            🛒 採購方視角
+                        </button>
+                        <button class="role-btn" id="supplier-view" onclick="switchRole('supplier')">
+                            🏭 供應商視角
+                        </button>
+                    </div>
+                    
+                    <div id="event-notification" class="event-alert hidden">
+                        <strong>📢 突發事件：</strong><span id="event-text"></span>
+                    </div>
+                    
+                    <div class="current-terms">
+                        <h4 style="margin-bottom: 10px; color: #2c5aa0; font-size: 1rem;">📊 當前協商條件</h4>
+                        <div class="terms-grid" id="terms-display">
+                            <!-- 動態生成條件 -->
+                        </div>
+                    </div>
+                    
+                    <div class="conversation-area" id="conversation">
+                        <!-- 對話記錄 -->
+                    </div>
+                    
+                    <div class="input-area">
+                        <h4 style="margin-bottom: 10px; color: #2c5aa0; font-size: 1rem;">💬 您的提案</h4>
+                        <textarea class="message-input" id="messageInput" placeholder="輸入您的協商提案，可以包含價格、條件調整、理由說明等...&#10;例如：我們希望將價格調整到95萬元，作為交換，我們可以承諾未來一年至少50萬個的採購量..."></textarea>
+                        
+                        <div class="quick-actions">
+                            <div class="quick-action-btn" onclick="addQuickText('價格調整')">💰 價格調整</div>
+                            <div class="quick-action-btn" onclick="addQuickText('付款條件')">💳 付款條件</div>
+                            <div class="quick-action-btn" onclick="addQuickText('交期要求')">🚚 交期要求</div>
+                            <div class="quick-action-btn" onclick="addQuickText('數量承諾')">📦 數量承諾</div>
+                            <div class="quick-action-btn" onclick="addQuickText('品質保證')">⭐ 品質保證</div>
+                            <div class="quick-action-btn" onclick="addQuickText('長期合作')">🤝 長期合作</div>
+                        </div>
+                        
+                        <button class="send-btn" onclick="sendMessage()">📤 發送提案</button>
+                    </div>
+                    
+                    <div class="strategy-tips">
+                        <div class="tip-title">💡 策略提示</div>
+                        <div id="current-tip">
+                            根據您的設定自動產生協商建議...
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="analytics-panel">
+                <div class="section">
+                    <h3>📊 即時評分</h3>
+                    <div class="score-display">
+                        <div class="score-number" id="overall-score">--</div>
+                        <div>總體表現</div>
+                    </div>
+                    
+                    <div class="score-breakdown">
+                        <h4 style="margin-bottom: 10px; font-size: 0.9rem;">技巧分析</h4>
+                        <div class="score-item">
+                            <span>溝通技巧</span>
+                            <div class="score-bar">
+                                <div class="score-fill" id="communication-bar" style="width: 0%"></div>
+                            </div>
+                            <span id="communication-score">--</span>
+                        </div>
+                        <div class="score-item">
+                            <span>策略運用</span>
+                            <div class="score-bar">
+                                <div class="score-fill" id="strategy-bar" style="width: 0%"></div>
+                            </div>
+                            <span id="strategy-score">--</span>
+                        </div>
+                        <div class="score-item">
+                            <span>條件交換</span>
+                            <div class="score-bar">
+                                <div class="score-fill" id="exchange-bar" style="width: 0%"></div>
+                            </div>
+                            <span id="exchange-score">--</span>
+                        </div>
+                        <div class="score-item">
+                            <span>結果達成</span>
+                            <div class="score-bar">
+                                <div class="score-fill" id="result-bar" style="width: 0%"></div>
+                            </div>
+                            <span id="result-score">--</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3>🎓 專家點評</h3>
+                    <div class="expert-insights" id="expert-feedback">
+                        <div class="expert-title">協商專家建議</div>
+                        <div id="expert-text">準備開始協商時，專家建議將會出現在這裡...</div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3>📈 表現追蹤</h3>
+                    <div class="performance-chart">
+                        <div class="chart-title">歷史表現</div>
+                        <div class="chart-bar">
+                            <div class="chart-label">本次</div>
+                            <div class="chart-progress">
+                                <div class="score-fill" id="current-progress" style="width: 0%"></div>
+                            </div>
+                            <div class="chart-value" id="current-value">--</div>
+                        </div>
+                        <div class="chart-bar">
+                            <div class="chart-label">平均</div>
+                            <div class="chart-progress">
+                                <div class="score-fill" id="average-progress" style="width: 75%"></div>
+                            </div>
+                            <div class="chart-value">75</div>
+                        </div>
+                        <div class="chart-bar">
+                            <div class="chart-label">最佳</div>
+                            <div class="chart-progress">
+                                <div class="score-fill" id="best-progress" style="width: 88%"></div>
+                            </div>
+                            <div class="chart-value">88</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3>🎯 談判風格</h3>
+                    <div id="negotiation-style" style="padding: 10px; background: white; border-radius: 6px; font-size: 0.85rem;">
+                        <strong>分析中...</strong><br>
+                        完成協商後將顯示您的談判風格特徵
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h3>📋 學習報告</h3>
+                    <button id="generate-report" onclick="generateLearningReport()" 
+                            style="width: 100%; padding: 8px; background: #2c5aa0; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 0.85rem;"
+                            disabled>
+                        生成學習報告
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentRound = 1;
+        let maxRounds = 5;
+        let currentRole = 'buyer';
+        let selectedItems = [];
+        let negotiationHistory = [];
+        let currentTerms = {};
+        let lastOffer = {};
+        let scores = {
+            communication: 0,
+            strategy: 0,
+            exchange: 0,
+            result: 0,
+            overall: 0
+        };
+        let eventTriggered = false;
+        let batnaSettings = {};
+        let learningData = {
+            rounds: [],
+            strategies: [],
+            outcomes: [],
+            style: 'analyzing'
+        };
+        
+        // 產業特定的協商重點和AI人格
+        const industryTemplates = {
+            manufacturing: {
+                name: '製造業',
+                keyFocus: ['價格', '品質標準', '交期', '未來合作量'],
+                scenarios: {
+                    buyer: '您是一家科技公司的採購經理，需要採購關鍵元件',
+                    supplier: '您是專業元件製造商，擁有技術優勢但產能有限'
+                },
+                aiPersonality: {
+                    buyer: {
+                        priceRange: 0.9,
+                        priorities: ['價格', '品質', '交期'],
+                        style: '務實且注重成本控制'
+                    },
+                    supplier: {
+                        priceRange: 1.05,
+                        priorities: ['品質', '付款條件', '數量'],
+                        style: '強調技術價值和品質保證'
+                    }
+                }
+            },
+            software: {
+                name: '軟體業',
+                keyFocus: ['授權費用', '服務等級', '客製化程度', '支援服務'],
+                scenarios: {
+                    buyer: '您需要為公司採購企業軟體解決方案',
+                    supplier: '您是軟體公司業務代表，提供企業解決方案'
+                },
+                aiPersonality: {
+                    buyer: {
+                        priceRange: 0.85,
+                        priorities: ['價格', '功能', '支援'],
+                        style: '重視ROI和長期價值'
+                    },
+                    supplier: {
+                        priceRange: 1.1,
+                        priorities: ['客製化', '支援服務', '授權模式'],
+                        style: '強調解決方案價值和服務品質'
+                    }
+                }
+            },
+            logistics: {
+                name: '物流業',
+                keyFocus: ['運費', '服務範圍', '時效保證', '保險責任'],
+                scenarios: {
+                    buyer: '您需要找到可靠的物流合作夥伴',
+                    supplier: '您是物流公司業務，希望拓展新客戶'
+                },
+                aiPersonality: {
+                    buyer: {
+                        priceRange: 0.92,
+                        priorities: ['價格', '時效', '服務範圍'],
+                        style: '注重服務穩定性和成本效益'
+                    },
+                    supplier: {
+                        priceRange: 1.03,
+                        priorities: ['服務範圍', '保險', '長期合約'],
+                        style: '強調服務網路和專業能力'
+                    }
+                }
+            }
+        };
+        
+        // 突發事件模板
+        const eventTemplates = [
+            {
+                trigger: 2,
+                type: 'market_change',
+                message: '市場原物料價格突然上漲15%，供應商成本壓力增加',
+                impact: { price: 1.1 }
+            },
+            {
+                trigger: 3,
+                type: 'competitor',
+                message: '競爭對手提出更優惠的報價，買方獲得更多籌碼',
+                impact: { price: 0.95 }
+            },
+            {
+                trigger: 2,
+                type: 'quality_issue',
+                message: '前批產品出現品質問題，需要提高品質標準',
+                impact: { quality: 'enhanced', price: 1.05 }
+            },
+            {
+                trigger: 4,
+                type: 'urgent_demand',
+                message: '客戶需求突然增加，交期變得更加緊急',
+                impact: { delivery: 'urgent', price: 1.08 }
+            }
+        ];
+        
+        // 專家建議模板
+        const expertAdvice = {
+            opening: [
+                "協商開始時建立良好的關係基礎，避免過於強硬的開場",
+                "先了解對方的核心需求，再提出您的條件",
+                "記住設定一個合理的定錨點，但不要過於極端"
+            ],
+            midgame: [
+                "現在是尋找創意解決方案的時候，考慮條件交換",
+                "注意觀察對方的讓步模式，找出他們的優先順序",
+                "如果陷入僵局，嘗試擴大談判的範圍"
+            ],
+            closing: [
+                "接近結尾時，專注於雙方都能接受的最終方案",
+                "確認所有細節，避免日後的誤解",
+                "留下良好印象，為未來合作奠定基礎"
+            ]
+        };
+        
+        function startNegotiation() {
+            // 檢查準備工作
+            const checkedItems = document.querySelectorAll('.checklist-item input:checked').length;
+            if (checkedItems < 2) {
+                alert('建議完成更多協商準備工作再開始！');
+                return;
+            }
+            
+            // 收集BATNA設定
+            batnaSettings = {
+                option: document.getElementById('batnaOption').value,
+                conditions: document.getElementById('batnaConditions').value,
+                strength: document.getElementById('batnaStrength').value
+            };
+            
+            if (!batnaSettings.option) {
+                alert('請設定您的BATNA（最佳替代方案）！');
+                return;
+            }
+            
+            // 收集設定
+            const industry = document.getElementById('industry').value;
+            maxRounds = parseInt(document.getElementById('rounds').value);
+            currentRole = document.getElementById('role').value;
+            
+            // 收集選中的協商項目
+            selectedItems = [];
+            const checkboxes = document.querySelectorAll('.negotiation-item input[type="checkbox"]');
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    selectedItems.push(cb.id);
+                }
+            });
+            
+            if (selectedItems.length === 0) {
+                alert('請至少選擇一個協商項目！');
+                return;
+            }
+            
+            // 初始化協商條件
+            initializeTerms();
+            
+            // 切換到協商界面
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('negotiation-screen').style.display = 'block';
+            
+            // 設定角色視角
+            switchRole(currentRole);
+            
+            // 生成初始界面
+            updateTermsDisplay();
+            updateStrategyTip();
+            
+            // 啟用報告生成按鈕
+            document.getElementById('generate-report').disabled = false;
+            
+            // 添加歡迎訊息
+            addWelcomeMessage();
+            
+            // 初始專家建議
+            updateExpertAdvice('opening');
+        }
+        
+        function initializeTerms() {
+            const initialBudget = document.getElementById('initialBudget').value || 100;
+            
+            currentTerms = {};
+            if (selectedItems.includes('price')) {
+                currentTerms.price = `${initialBudget} 萬元`;
+            }
+            if (selectedItems.includes('quantity')) {
+                currentTerms.quantity = '待定';
+            }
+            if (selectedItems.includes('payment')) {
+                currentTerms.payment = '月結 30 天';
+            }
+            if (selectedItems.includes('delivery')) {
+                currentTerms.delivery = '標準交期 4 週';
+            }
+            if (selectedItems.includes('quality')) {
+                currentTerms.quality = '一般品質標準';
+            }
+            if (selectedItems.includes('warranty')) {
+                currentTerms.warranty = '標準保固 12 個月';
+            }
+            if (selectedItems.includes('volume')) {
+                currentTerms.volume = '無承諾';
+            }
+            if (selectedItems.includes('exclusivity')) {
+                currentTerms.exclusivity = '非專屬';
+            }
+        }
+        
+        function addWelcomeMessage() {
+            const industry = document.getElementById('industry').value;
+            const template = industryTemplates[industry];
+            
+            const welcomeMessage = `
+                歡迎來到${template.name}的協商場景！${template.scenarios[currentRole]}
+                
+                我是${currentRole === 'buyer' ? '供應商' : '採購方'}代表，很高興與您合作。
+                讓我們就以下項目進行協商：${selectedItems.map(item => getItemLabel(item)).join('、')}
+                
+                我了解您的BATNA是：${batnaSettings.option}
+                請提出您的初始提案，我會根據我們的立場給予回應。
+            `;
+            
+            addMessage('ai', welcomeMessage, 1);
+        }
+        
+        function triggerRandomEvent() {
+            const eventChance = parseInt(document.getElementById('eventChance').value);
+            if (eventChance === 0 || eventTriggered) return;
+            
+            if (Math.random() * 100 < eventChance) {
+                const availableEvents = eventTemplates.filter(e => e.trigger <= currentRound);
+                if (availableEvents.length > 0) {
+                    const event = availableEvents[Math.floor(Math.random() * availableEvents.length)];
+                    showEvent(event);
+                    eventTriggered = true;
+                }
+            }
+        }
+        
+        function showEvent(event) {
+            document.getElementById('event-notification').classList.remove('hidden');
+            document.getElementById('event-text').textContent = event.message;
+            
+            // 添加事件訊息到對話
+            addMessage('event', `突發事件：${event.message}`, currentRound);
+            
+            // 應用事件影響
+            applyEventImpact(event.impact);
+            
+            // 更新專家建議
+            updateExpertAdvice('event', event);
+        }
+        
+        function applyEventImpact(impact) {
+            Object.keys(impact).forEach(key => {
+                if (key === 'price' && currentTerms.price) {
+                    const currentPrice = parseFloat(currentTerms.price);
+                    const newPrice = Math.round(currentPrice * impact[key]);
+                    currentTerms.price = `${newPrice} 萬元`;
+                } else if (currentTerms[key]) {
+                    currentTerms[key] = impact[key];
+                }
+            });
+            updateTermsDisplay();
+        }
+        
+        function switchRole(role) {
+            currentRole = role;
+            
+            // 更新按鈕狀態
+            document.getElementById('buyer-view').classList.toggle('active', role === 'buyer');
+            document.getElementById('supplier-view').classList.toggle('active', role === 'supplier');
+            
+            updateStrategyTip();
+        }
+        
+        function updateTermsDisplay() {
+            const termsContainer = document.getElementById('terms-display');
+            termsContainer.innerHTML = '';
+            
+            const termLabels = {
+                price: '💰 價格',
+                quantity: '📦 數量',
+                payment: '💳 付款條件',
+                delivery: '🚚 交期',
+                quality: '⭐ 品質標準',
+                warranty: '🛡️ 保固服務',
+                volume: '📈 未來合作量',
+                exclusivity: '🤝 合作模式'
+            };
+            
+            Object.keys(currentTerms).forEach(key => {
+                const termDiv = document.createElement('div');
+                termDiv.className = 'term-item';
+                termDiv.innerHTML = `
+                    <div class="term-label">${termLabels[key]}</div>
+                    <div class="term-value">${currentTerms[key]}</div>
+                `;
+                termsContainer.appendChild(termDiv);
+            });
+        }
+        
+        function addQuickText(type) {
+            const messageInput = document.getElementById('messageInput');
+            const templates = {
+                '價格調整': '關於價格部分，我們希望能調整到 [金額]，',
+                '付款條件': '付款條件方面，我們建議改為 [條件]，',
+                '交期要求': '交期上我們需要 [時間]，',
+                '數量承諾': '我們願意承諾 [數量] 的採購量，',
+                '品質保證': '品質標準我們要求 [標準]，',
+                '長期合作': '為了建立長期合作關係，我們建議 [條件]，'
+            };
+            
+            const currentText = messageInput.value;
+            const newText = currentText + (currentText ? ' ' : '') + templates[type];
+            messageInput.value = newText;
+            messageInput.focus();
+        }
+        
+        function sendMessage() {
+            const messageInput = document.getElementById('messageInput');
+            const message = messageInput.value.trim();
+            
+            if (!message) {
+                alert('請輸入您的協商提案！');
+                return;
+            }
+            
+            if (currentRound > maxRounds) {
+                alert('協商已結束！');
+                return;
+            }
+            
+            // 添加用戶訊息
+            addMessage('user', message, currentRound);
+            
+            // 分析用戶提案並評分
+            const analysis = analyzeUserProposal(message);
+            lastOffer = analysis.extractedTerms;
+            
+            // 更新評分
+            updateScores(analysis);
+            
+            // 記錄學習數據
+            learningData.rounds.push({
+                round: currentRound,
+                userMessage: message,
+                analysis: analysis,
+                scores: {...scores}
+            });
+            
+            // 清空輸入
+            messageInput.value = '';
+            
+            // 檢查是否觸發突發事件
+            triggerRandomEvent();
+            
+            // 生成AI回應
+            setTimeout(() => {
+                const aiResponse = generateDetailedResponse(analysis);
+                addMessage('ai', aiResponse, currentRound);
+                
+                // 更新條件
+                updateTermsFromAnalysis(analysis);
+                updateTermsDisplay();
+                
+                // 更新專家建議
+                const phase = currentRound <= 2 ? 'opening' : currentRound <= 4 ? 'midgame' : 'closing';
+                updateExpertAdvice(phase);
+                
+                // 準備下一輪
+                currentRound++;
+                if (currentRound <= maxRounds) {
+                    document.getElementById('current-round').textContent = `第 ${currentRound} 輪`;
+                    updateStrategyTip();
+                } else {
+                    // 協商結束
+                    showNegotiationSummary();
+                    analyzeFinalStyle();
+                }
+            }, 1500);
+        }
+        
+        function analyzeUserProposal(message) {
+            const analysis = {
+                extractedTerms: {},
+                priceChange: null,
+                mainRequests: [],
+                reasoning: [],
+                communicationStyle: 'neutral',
+                strategyUsed: [],
+                complexityScore: 0
+            };
+            
+            // 價格分析
+            const priceMatch = message.match(/(\d+)(?:\.\d+)?萬?元?/);
+            if (priceMatch) {
+                analysis.extractedTerms.price = `${priceMatch[1]} 萬元`;
+                analysis.priceChange = parseInt(priceMatch[1]);
+            }
+            
+            // 條件分析
+            if (message.includes('付款') || message.includes('月結')) {
+                const paymentMatch = message.match(/月結\s*(\d+)\s*天|(\d+)\s*天/);
+                if (paymentMatch) {
+                    analysis.extractedTerms.payment = `月結 ${paymentMatch[1] || paymentMatch[2]} 天`;
+                }
+            }
+            
+            if (message.includes('交期') || message.includes('週') || message.includes('天')) {
+                const deliveryMatch = message.match(/(\d+)\s*[週周]/);
+                if (deliveryMatch) {
+                    analysis.extractedTerms.delivery = `${deliveryMatch[1]} 週`;
+                }
+            }
+            
+            if (message.includes('數量') || message.includes('萬個') || message.includes('採購量')) {
+                const quantityMatch = message.match(/(\d+)萬?個?/);
+                if (quantityMatch) {
+                    analysis.extractedTerms.quantity = `${quantityMatch[1]} 萬個`;
+                }
+            }
+            
+            // 溝通風格分析
+            if (message.includes('希望') || message.includes('建議') || message.includes('考慮')) {
+                analysis.communicationStyle = 'collaborative';
+            } else if (message.includes('需要') || message.includes('要求') || message.includes('必須')) {
+                analysis.communicationStyle = 'assertive';
+            }
+            
+            // 策略分析
+            if (message.includes('交換') || message.includes('作為') || message.includes('如果')) {
+                analysis.strategyUsed.push('conditional_exchange');
+            }
+            if (message.includes('長期') || message.includes('未來') || message.includes('合作')) {
+                analysis.strategyUsed.push('relationship_building');
+            }
+            if (message.includes('市場') || message.includes('競爭') || message.includes('其他')) {
+                analysis.strategyUsed.push('market_reference');
+            }
+            
+            // 複雜度評分
+            analysis.complexityScore = Object.keys(analysis.extractedTerms).length * 25 + 
+                                     analysis.strategyUsed.length * 15 + 
+                                     (analysis.reasoning.length * 10);
+            
+            return analysis;
+        }
+        
+        function updateScores(analysis) {
+            // 溝通技巧評分
+            let communicationScore = 60; // 基礎分
+            if (analysis.communicationStyle === 'collaborative') communicationScore += 20;
+            if (analysis.communicationStyle === 'assertive') communicationScore += 10;
+            if (analysis.reasoning.length > 0) communicationScore += 15;
+            
+            // 策略運用評分
+            let strategyScore = 50 + (analysis.strategyUsed.length * 20);
+            if (analysis.strategyUsed.includes('conditional_exchange')) strategyScore += 10;
+            
+            // 條件交換評分
+            let exchangeScore = Math.min(Object.keys(analysis.extractedTerms).length * 25, 100);
+            
+            // 結果達成評分（基於BATNA比較）
+            let resultScore = 70; // 基礎分
+            if (analysis.priceChange) {
+                const batnaStrength = batnaSettings.strength;
+                if (batnaStrength === 'strong') resultScore += 15;
+                else if (batnaStrength === 'moderate') resultScore += 10;
+            }
+            
+            // 更新分數（平滑過渡）
+            scores.communication = Math.min(Math.round((scores.communication + communicationScore) / 2), 100);
+            scores.strategy = Math.min(Math.round((scores.strategy + strategyScore) / 2), 100);
+            scores.exchange = Math.min(Math.round((scores.exchange + exchangeScore) / 2), 100);
+            scores.result = Math.min(Math.round((scores.result + resultScore) / 2), 100);
+            scores.overall = Math.round((scores.communication + scores.strategy + scores.exchange + scores.result) / 4);
+            
+            // 更新UI
+            updateScoreDisplay();
+        }
+        
+        function updateScoreDisplay() {
+            document.getElementById('overall-score').textContent = scores.overall;
+            document.getElementById('communication-score').textContent = scores.communication;
+            document.getElementById('strategy-score').textContent = scores.strategy;
+            document.getElementById('exchange-score').textContent = scores.exchange;
+            document.getElementById('result-score').textContent = scores.result;
+            
+            // 更新進度條
+            document.getElementById('communication-bar').style.width = scores.communication + '%';
+            document.getElementById('strategy-bar').style.width = scores.strategy + '%';
+            document.getElementById('exchange-bar').style.width = scores.exchange + '%';
+            document.getElementById('result-bar').style.width = scores.result + '%';
+            document.getElementById('current-progress').style.width = scores.overall + '%';
+            document.getElementById('current-value').textContent = scores.overall;
+        }
+        
+        function updateExpertAdvice(phase, event = null) {
+            const expertElement = document.getElementById('expert-text');
+            let advice = '';
+            
+            if (event) {
+                advice = `針對突發事件：${event.message}，建議您重新評估談判策略，必要時調整您的期望或提出創新解決方案。`;
+            } else if (phase && expertAdvice[phase]) {
+                advice = expertAdvice[phase][Math.floor(Math.random() * expertAdvice[phase].length)];
+                
+                // 基於當前表現給予特定建議
+                if (scores.communication < 70) {
+                    advice += " 建議改善溝通方式，使用更多協作性語言。";
+                }
+                if (scores.strategy < 60) {
+                    advice += " 嘗試運用更多談判策略，如條件交換或參考市場資訊。";
+                }
+            }
+            
+            expertElement.textContent = advice;
+        }
+        
+        function generateDetailedResponse(analysis) {
+            const industry = document.getElementById('industry').value;
+            const oppositeRole = currentRole === 'buyer' ? 'supplier' : 'buyer';
+            const aiPersonality = industryTemplates[industry].aiPersonality[oppositeRole];
+            
+            let response = "感謝您的詳細提案，讓我逐項回應您的條件：\n\n";
+            
+            // 分析每個提出的條件
+            const agreements = [];
+            const disagreements = [];
+            const negotiations = [];
+            
+            Object.keys(analysis.extractedTerms).forEach(key => {
+                const decision = makeDecision(key, analysis.extractedTerms[key], aiPersonality);
+                const item = getItemLabel(key);
+                
+                if (decision === 'agree') {
+                    agreements.push(`${item}: ${analysis.extractedTerms[key]}`);
+                } else if (decision === 'disagree') {
+                    disagreements.push(`${item}: ${analysis.extractedTerms[key]}`);
+                } else {
+                    negotiations.push(`${item}: ${analysis.extractedTerms[key]}`);
+                }
+            });
+            
+            // 構建詳細回應
+            if (agreements.length > 0) {
+                response += "✅ **同意的條件：**\n";
+                agreements.forEach(item => {
+                    response += `• ${item} - 這個條件我們可以接受\n`;
+                });
+                response += "\n";
+            }
+            
+            if (disagreements.length > 0) {
+                response += "❌ **需要調整的條件：**\n";
+                disagreements.forEach(item => {
+                    response += `• ${item} - 這個條件對我們有困難\n`;
+                });
+                response += "\n";
+            }
+            
+            if (negotiations.length > 0) {
+                response += "🔄 **可以協商的條件：**\n";
+                negotiations.forEach(item => {
+                    response += `• ${item} - 這個項目我們可以討論\n`;
+                });
+                response += "\n";
+            }
+            
+            // 提出反建議
+            if (disagreements.length > 0 || negotiations.length > 0) {
+                response += generateCounterProposal(analysis, aiPersonality);
+            }
+            
+            // 根據協商進度添加策略性回應
+            if (currentRound >= 3) {
+                response += "\n\n希望我們能盡快達成互利的協議。您對這個方向有什麼想法？";
+            }
+            
+            return response;
+        }
+        
+        function makeDecision(item, value, aiPersonality) {
+            const randomFactor = Math.random();
+            
+            if (item === 'price') {
+                const currentPrice = parseFloat(currentTerms.price);
+                const proposedPrice = parseFloat(value);
+                const targetPrice = currentPrice * aiPersonality.priceRange;
+                
+                if (Math.abs(proposedPrice - targetPrice) < currentPrice * 0.05) {
+                    return 'agree';
+                } else if (Math.abs(proposedPrice - targetPrice) < currentPrice * 0.15) {
+                    return 'negotiate';
+                } else {
+                    return 'disagree';
+                }
+            }
+            
+            // 其他條件的決策
+            if (aiPersonality.priorities.includes(getItemLabel(item))) {
+                return randomFactor > 0.3 ? 'negotiate' : 'agree';
+            } else {
+                return randomFactor > 0.6 ? 'agree' : 'negotiate';
+            }
+        }
+        
+        function generateCounterProposal(analysis, aiPersonality) {
+            let counterOffer = "**我們的建議方案：**\n";
+            
+            // 價格反建議
+            if (analysis.priceChange) {
+                const currentPrice = parseFloat(currentTerms.price);
+                const targetPrice = Math.round(currentPrice * aiPersonality.priceRange);
+                counterOffer += `• 價格：${targetPrice} 萬元\n`;
+            }
+            
+            // 其他條件的反建議
+            if (analysis.extractedTerms.payment) {
+                counterOffer += `• 付款條件：月結 15 天\n`;
+            }
+            
+            if (analysis.extractedTerms.delivery) {
+                counterOffer += `• 交期：3 週\n`;
+            }
+            
+            counterOffer += "\n這樣的安排能平衡雙方利益，您覺得如何？";
+            
+            return counterOffer;
+        }
+        
+        function updateTermsFromAnalysis(analysis) {
+            // 部分更新條件（基於AI的同意程度）
+            Object.keys(analysis.extractedTerms).forEach(key => {
+                if (Math.random() > 0.4) { // 60%機率接受
+                    currentTerms[key] = analysis.extractedTerms[key];
+                }
+            });
+        }
+        
+        function addMessage(sender, content, round) {
+            const conversation = document.getElementById('conversation');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            let roleText = '';
+            let avatar = '';
+            
+            if (sender === 'user') {
+                roleText = currentRole === 'buyer' ? '採購方' : '供應商';
+                avatar = currentRole === 'buyer' ? '🛒' : '🏭';
+            } else if (sender === 'ai') {
+                roleText = currentRole === 'buyer' ? '供應商' : '採購方';
+                avatar = currentRole === 'buyer' ? '🏭' : '🛒';
+            } else if (sender === 'expert') {
+                roleText = '專家';
+                avatar = '🎓';
+            } else if (sender === 'event') {
+                roleText = '系統';
+                avatar = '📢';
+            }
+            
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span>${roleText}</span>
+                        <span>第${round}輪</span>
+                    </div>
+                    ${content.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}
+                </div>
+            `;
+            
+            conversation.appendChild(messageDiv);
+            conversation.scrollTop = conversation.scrollHeight;
+        }
+        
+        function analyzeFinalStyle() {
+            const strategies = learningData.rounds.flatMap(r => r.analysis.strategyUsed);
+            const avgComplexity = learningData.rounds.reduce((sum, r) => sum + r.analysis.complexityScore, 0) / learningData.rounds.length;
+            
+            let style = '';
+            if (strategies.includes('conditional_exchange') && avgComplexity > 60) {
+                style = '策略型談判者 - 善於條件交換和複雜分析';
+            } else if (strategies.includes('relationship_building')) {
+                style = '關係型談判者 - 重視長期合作關係';
+            } else if (avgComplexity < 40) {
+                style = '直接型談判者 - 傾向簡潔明確的溝通';
+            } else {
+                style = '平衡型談判者 - 能靈活運用不同策略';
+            }
+            
+            learningData.style = style;
+            document.getElementById('negotiation-style').innerHTML = `<strong>${style}</strong><br><small>基於您的協商模式分析</small>`;
+        }
+        
+        function generateLearningReport() {
+            const report = `
+                # 個人化學習報告
+                
+                ## 協商表現摘要
+                - 總體評分：${scores.overall}/100
+                - 溝通技巧：${scores.communication}/100
+                - 策略運用：${scores.strategy}/100
+                - 條件交換：${scores.exchange}/100
+                - 結果達成：${scores.result}/100
+                
+                ## 談判風格分析
+                您的談判風格：${learningData.style}
+                
+                ## 主要優勢
+                ${scores.communication >= 80 ? '• 優秀的溝通技巧' : ''}
+                ${scores.strategy >= 80 ? '• 出色的策略運用能力' : ''}
+                ${scores.exchange >= 80 ? '• 善於條件交換' : ''}
+                ${scores.result >= 80 ? '• 能有效達成目標' : ''}
+                
+                ## 改進建議
+                ${scores.communication < 70 ? '• 建議加強溝通技巧，使用更多協作性語言' : ''}
+                ${scores.strategy < 70 ? '• 嘗試運用更多談判策略和技巧' : ''}
+                ${scores.exchange < 70 ? '• 練習多元條件的交換和組合' : ''}
+                ${scores.result < 70 ? '• 改善目標設定和結果達成能力' : ''}
+                
+                ## 下次協商建議
+                1. 加強BATNA的準備和運用
+                2. 練習更複雜的多方條件交換
+                3. 提升在壓力情境下的應變能力
+                4. 深化對不同產業協商特點的理解
+            `;
+            
+            // 創建新窗口顯示報告
+            const reportWindow = window.open('', '_blank');
+            reportWindow.document.write(`
+                <html>
+                <head><title>學習報告</title>
+                <style>
+                    body { font-family: 'Microsoft JhengHei', sans-serif; padding: 20px; line-height: 1.6; }
+                    h1 { color: #2c5aa0; }
+                    h2 { color: #28a745; margin-top: 30px; }
+                    ul { margin-left: 20px; }
+                </style>
+                </head>
+                <body>${report.replace(/\n/g, '<br>').replace(/^# (.*?)$/gm, '<h1>$1</h1>').replace(/^## (.*?)$/gm, '<h2>$1</h2>').replace(/^• (.*?)$/gm, '<li>$1</li>')}</body>
+                </html>
+            `);
+        }
+        
+        function getItemLabel(key) {
+            const labels = {
+                price: '價格', quantity: '數量', payment: '付款條件', delivery: '交期',
+                quality: '品質標準', warranty: '保固服務', volume: '未來合作量', exclusivity: '合作模式'
+            };
+            return labels[key] || key;
+        }
+        
+        function getRandomItem(array) {
+            return array[Math.floor(Math.random() * array.length)];
+        }
+        
+        function updateStrategyTip() {
+            const industry = document.getElementById('industry').value;
+            const template = industryTemplates[industry];
+            const roundAdvice = currentRound <= 2 ? '建立談判基調，展現誠意' : 
+                               currentRound <= 4 ? '尋求平衡點，進行條件交換' : '促成最終協議，展現彈性';
+            
+            const tips = [
+                `在${template.name}的協商中，重點關注：${template.keyFocus.join('、')}`,
+                `當前輪次建議：${roundAdvice}`,
+                `您的BATNA：${batnaSettings.option}`,
+                `記住：協商不只是價格，善用條件交換創造雙贏`
+            ];
+            
+            document.getElementById('current-tip').innerHTML = tips.join('<br>• ');
+        }
+        
+        function showNegotiationSummary() {
+            setTimeout(() => {
+                const summaryMessage = `
+                    🎉 協商結束！
+                    
+                    **最終結果：**
+                    ${Object.keys(currentTerms).map(key => 
+                        `• ${getItemLabel(key)}: ${currentTerms[key]}`
+                    ).join('\n')}
+                    
+                    **您的最終評分：${scores.overall}/100**
+                    
+                    **學習成果：**
+                    ✓ 完成了 ${maxRounds} 輪的完整協商流程
+                    ✓ 體驗了條件交換和妥協的過程
+                    ✓ 理解了雙方立場和需求差異
+                    ✓ 學會了結構化的協商溝通方式
+                    ✓ 獲得了個人化的學習分析
+                    
+                    點擊右側「生成學習報告」查看詳細分析！
+                `;
+                
+                addMessage('ai', summaryMessage, maxRounds);
+                
+                // 添加專家總結
+                setTimeout(() => {
+                    const expertSummary = `
+                        恭喜完成協商訓練！根據您的表現，建議：
+                        1. 繼續練習${scores.overall < 80 ? '提升整體協商技巧' : '挑戰更複雜的協商情境'}
+                        2. ${scores.communication < 80 ? '加強溝通表達能力' : '保持良好的溝通風格'}
+                        3. ${scores.strategy < 80 ? '學習更多協商策略和技巧' : '嘗試教導他人協商技巧'}
+                    `;
+                    addMessage('expert', expertSummary, maxRounds);
+                }, 2000);
+            }, 1000);
+        }
+        
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStrategyTip();
+            updateScoreDisplay();
+        });
+    </script>
+</body>
+</html>
